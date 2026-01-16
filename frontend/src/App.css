@@ -1,0 +1,30 @@
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+
+.card {
+  padding: 2em;
+}
+
+li {
+  list-style-type: none;
+  text-align: left;
+}
+
+.name {
+  color:#b5c7ff96;
+  
+}
+
+.desc {
+  color:rgb(212, 223, 220);
+  
+}
+
+.read-the-docs {
+  color: #888;
+}

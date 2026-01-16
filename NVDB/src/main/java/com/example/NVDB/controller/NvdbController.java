@@ -2,14 +2,12 @@ package com.example.NVDB.controller;
 
 import org.openapitools.client.model.Enhet;
 import org.openapitools.client.model.Vegobjekttype;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.example.NVDB.services.NvdbDatakatalogService;
 
 import java.util.List;
 
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api/nvdb")
 public class NvdbController {
