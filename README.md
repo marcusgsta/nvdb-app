@@ -1,9 +1,16 @@
+# Spring Boot app for Nasjonal Vegdatabank API (NVDB)
+
 This repo consists of a client generated with OpenApi and a Spring boot app to consume the client.
 
-The API used is Nasjonal Vegdatabank.
+Test by cloning to local, do maven install on both projects, then:
 
-Test by cloning to local, do maven install on both projects, and run in terminal, for example:
+### Run app from terminal:
+```
+cd NVDB
+npm spring-boot:run
+```
 
+### Test API using curl, for example:
 ```
 curl http://localhost:8080/api/nvdb/vegobjekttyper
 ```
