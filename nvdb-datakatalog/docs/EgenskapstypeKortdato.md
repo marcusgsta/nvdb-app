@@ -1,0 +1,20 @@
+
+
+# EgenskapstypeKortdato
+
+
+## Properties
+
+| Name | Type | Description | Notes |
+|------------ | ------------- | ------------- | -------------|
+|**objektlisteDato** | **LocalDate** |  |  [optional] |
+|**sluttDato** | **LocalDate** |  |  [optional] |
+|**lengdeavhengigVerdi** | **Boolean** |  |  |
+|**ajourholdSnu** | **Boolean** |  |  |
+|**standardverdi** | **Integer** |  |  [optional] |
+|**minAnbefalt** | **Integer** |  |  [optional] |
+|**maksAnbefalt** | **Integer** |  |  [optional] |
+|**feltmønster** | **String** |  |  [optional] |
+
+
+

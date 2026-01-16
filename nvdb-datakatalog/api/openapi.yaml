@@ -1,0 +1,2306 @@
+openapi: 3.1.0
+info:
+  contact:
+    email: nvdb@vegvesen.no
+    name: Nasjonal vegdatabank (NVDB)
+    url: https://nvdb.no/
+  description: "API-et gir tilgang til å hente vegobjekttyper med tilhørende metadata\
+    \ fra datakatalogen.<br><br>[Dokumentasjon for Datakatalog API](https://nvdb-docs.atlas.vegvesen.no/nvdbapil/v4/Datakatalog)"
+  title: NVDB Datakatalog API
+  version: v1
+servers:
+- description: Default Server URL
+  url: https://nvdbapiles.atlas.vegvesen.no/datakatalog
+tags:
+- description: "API for uthenting av vegobjekttyper og tilhørende metadata fra [datakatalogen](https://datakatalogen.atlas.vegvesen.no)."
+  name: Datakatalogen
+paths:
+  /api/v1/versjon:
+    get:
+      operationId: getVersjon
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Versjon"
+          description: OK
+      summary: Returnerer aktiv versjon på datakatalog
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+  /api/v1/vegobjekttyper:
+    get:
+      operationId: getVegobjekttyper
+      parameters:
+      - description: Kommaseparert liste med hvilke informasjonsfelter som skal inkluderes
+          i tillegg til vegobjekttypenes metadata.
+        explode: true
+        in: query
+        name: inkluder
+        required: false
+        schema:
+          items:
+            enum:
+            - egenskapstyper
+            - relasjonstyper
+            - stedfesting
+            - alle
+            - minimum
+            type: string
+          type: array
+          uniqueItems: true
+        style: form
+      - description: Begrens vegobjekttyper etter kategori. (/vegobjekttyper/kategorier)
+        explode: true
+        in: query
+        name: kategori
+        required: false
+        schema:
+          format: int32
+          type: integer
+        style: form
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                items:
+                  $ref: "#/components/schemas/Vegobjekttype"
+                type: array
+          description: OK
+      summary: Returnerer alle vegobjekttypene
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+  /api/v1/vegobjekttyper/{vegobjekttypeid}:
+    get:
+      operationId: getVegobjekttype
+      parameters:
+      - explode: false
+        in: path
+        name: vegobjekttypeid
+        required: true
+        schema:
+          format: int32
+          type: integer
+        style: simple
+      - description: Kommaseparert liste med hvilke informasjonsfelter som skal inkluderes
+          i tillegg til vegobjekttypenes metadata.
+        explode: true
+        in: query
+        name: inkluder
+        required: false
+        schema:
+          items:
+            enum:
+            - egenskapstyper
+            - relasjonstyper
+            - stedfesting
+            - alle
+            - minimum
+            type: string
+          type: array
+          uniqueItems: true
+        style: form
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Vegobjekttype"
+          description: OK
+      summary: Returnerer angitt vegobjekttype
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+  /api/v1/vegobjekttyper/{vegobjekttypeid}/{egenskapstypeid}:
+    get:
+      operationId: getEgenskapstypeForVegobjekttype
+      parameters:
+      - explode: false
+        in: path
+        name: vegobjekttypeid
+        required: true
+        schema:
+          format: int32
+          type: integer
+        style: simple
+      - explode: false
+        in: path
+        name: egenskapstypeid
+        required: true
+        schema:
+          format: int32
+          type: integer
+        style: simple
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Egenskapstype"
+          description: OK
+      summary: Returnerer angitt egenskapstype for angitt vegobjekttype
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+  /api/v1/vegobjekttyper/{vegobjekttypeid}/produktspesifikasjon:
+    get:
+      operationId: getProduktspesifikasjon
+      parameters:
+      - explode: false
+        in: path
+        name: vegobjekttypeid
+        required: true
+        schema:
+          format: int32
+          type: integer
+        style: simple
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProductSpecification"
+          description: OK
+      summary: Returnerer produktspesifikasjonen til den angitte vegobjekttypen
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+  /api/v1/vegobjekttyper/historisk/{versjon}:
+    get:
+      operationId: getVegobjekttyperHistorisk
+      parameters:
+      - explode: false
+        in: path
+        name: versjon
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: Kommaseparert liste med hvilke informasjonsfelter som skal inkluderes
+          i tillegg til vegobjekttypenes metadata.
+        explode: true
+        in: query
+        name: inkluder
+        required: false
+        schema:
+          items:
+            enum:
+            - egenskapstyper
+            - relasjonstyper
+            - stedfesting
+            - alle
+            - minimum
+            type: string
+          type: array
+          uniqueItems: true
+        style: form
+      - description: Begrens vegobjekttyper etter kategori. (/vegobjekttyper/kategorier)
+        explode: true
+        in: query
+        name: kategori
+        required: false
+        schema:
+          format: int32
+          type: integer
+        style: form
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                items:
+                  $ref: "#/components/schemas/Vegobjekttype"
+                type: array
+          description: OK
+      summary: "Returnerer alle vegobjekttypene for en gitt versjon av datakatalogen,\
+        \ f.eks. 2.31"
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+  /api/v1/kategorier:
+    get:
+      operationId: getKategorier
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                items:
+                  $ref: "#/components/schemas/Kategori"
+                type: array
+          description: OK
+      summary: Returnerer alle kategorier for vegobjekter
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+  /api/v1/enheter:
+    get:
+      operationId: getEnheter
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                items:
+                  $ref: "#/components/schemas/Enhet"
+                type: array
+          description: OK
+      summary: Returnerer alle enheter
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+  /api/v1/egenskapstyper/{egenskapstypeid}:
+    get:
+      operationId: getEgenskapstype
+      parameters:
+      - explode: false
+        in: path
+        name: egenskapstypeid
+        required: true
+        schema:
+          format: int32
+          type: integer
+        style: simple
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Egenskapstype"
+          description: OK
+      summary: Returnerer angitt egenskapstype
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+  /api/v1/egenskapstypekategorier:
+    get:
+      operationId: getEgenskapstypeKategorier
+      responses:
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Service Unavailable
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not Found
+        "200":
+          content:
+            '*/*':
+              schema:
+                items:
+                  $ref: "#/components/schemas/EgenskapstypeKategori"
+                type: array
+          description: OK
+      summary: Returnerer alle kategorier for egenskapstypene
+      tags:
+      - Datakatalogen
+      x-accepts:
+      - '*/*'
+components:
+  schemas:
+    ProblemDetail:
+      example:
+        instance: https://openapi-generator.tech
+        detail: detail
+        type: https://openapi-generator.tech
+        title: title
+        properties:
+          key: "{}"
+        status: 0
+      properties:
+        type:
+          format: uri
+          type: string
+        title:
+          type: string
+        status:
+          format: int32
+          type: integer
+        detail:
+          type: string
+        instance:
+          format: uri
+          type: string
+        properties:
+          additionalProperties:
+            type: object
+    Versjon:
+      example:
+        dato: 2000-01-23
+        id: 6
+        versjon: versjon
+      properties:
+        id:
+          format: int32
+          type: integer
+        dato:
+          format: date
+          type: string
+        versjon:
+          type: string
+      required:
+      - dato
+      - id
+      - versjon
+    Assosiasjonstype:
+      example:
+        maksimalt_antall_verdier: 9
+        innenfor_mor: NEI
+        relasjonstype: ASSOSIASJON
+        minimalt_antall_verdier: 6
+        navn: navn
+        innhold:
+          innenfor_mor: NEI
+          relasjonstype: ASSOSIASJON
+          navn: navn
+          id: 3
+          type:
+            objektliste_dato: 2000-01-23
+            navn: navn
+            id: 6
+          egenskapstype: egenskapstype
+        id: 8
+        type:
+          objektliste_dato: 2000-01-23
+          navn: navn
+          id: 6
+        egenskapstype: egenskapstype
+      properties:
+        id:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        egenskapstype:
+          type: string
+        maksimalt_antall_verdier:
+          format: int32
+          type: integer
+        minimalt_antall_verdier:
+          format: int32
+          type: integer
+        innhold:
+          $ref: "#/components/schemas/AssosiasjonstypeListeInnhold"
+        type:
+          $ref: "#/components/schemas/AssosiasjonstypeVegobjekttype"
+        innenfor_mor:
+          enum:
+          - NEI
+          - JA
+          - MED_AVVIK
+          type: string
+        relasjonstype:
+          enum:
+          - ASSOSIASJON
+          - AGGREGERING
+          - KOMPOSISJON
+          - TOPOLOGI
+          type: string
+      required:
+      - egenskapstype
+      - id
+    AssosiasjonstypeListeInnhold:
+      example:
+        innenfor_mor: NEI
+        relasjonstype: ASSOSIASJON
+        navn: navn
+        id: 3
+        type:
+          objektliste_dato: 2000-01-23
+          navn: navn
+          id: 6
+        egenskapstype: egenskapstype
+      properties:
+        innenfor_mor:
+          enum:
+          - NEI
+          - JA
+          - MED_AVVIK
+          type: string
+        relasjonstype:
+          enum:
+          - ASSOSIASJON
+          - AGGREGERING
+          - KOMPOSISJON
+          - TOPOLOGI
+          type: string
+        id:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        egenskapstype:
+          type: string
+        type:
+          $ref: "#/components/schemas/AssosiasjonstypeVegobjekttype"
+      required:
+      - egenskapstype
+      - id
+      - type
+    AssosiasjonstypeVegobjekttype:
+      example:
+        objektliste_dato: 2000-01-23
+        navn: navn
+        id: 6
+      properties:
+        id:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        objektliste_dato:
+          format: date
+          type: string
+      required:
+      - id
+    Egenskapstype:
+      discriminator:
+        mapping:
+          Assosiasjon: "#/components/schemas/EgenskapstypeAssosiasjon"
+          Boolsk: "#/components/schemas/EgenskapstypeBoolsk"
+          Binær: "#/components/schemas/EgenskapstypeBinaer"
+          Tekst: "#/components/schemas/EgenskapstypeTekst"
+          Dato: "#/components/schemas/EgenskapstypeDato"
+          Flyttall: "#/components/schemas/EgenskapstypeFlyttall"
+          Heltall: "#/components/schemas/EgenskapstypeHeltall"
+          Struktur: "#/components/schemas/EgenskapstypeStruktur"
+          Geometri: "#/components/schemas/EgenskapstypeGeometri"
+          Stedfesting: "#/components/schemas/EgenskapstypeStedfesting"
+          Kortdato: "#/components/schemas/EgenskapstypeKortdato"
+          Tid: "#/components/schemas/EgenskapstypeTid"
+          Liste: "#/components/schemas/EgenskapstypeListe"
+          Tekstenum: "#/components/schemas/EgenskapstypeTekstenum"
+          Heltallenum: "#/components/schemas/EgenskapstypeHeltallenum"
+          Flyttallenum: "#/components/schemas/EgenskapstypeFlyttallenum"
+        propertyName: egenskapstype
+      example:
+        sosinvdbnavn: sosinvdbnavn
+        grunnrissreferanse: grunnrissreferanse
+        kortnavn: kortnavn
+        veiledning: veiledning
+        referansegeometri_tilstrekkelig: true
+        gruppesorteringsnummer: 4
+        sorteringsnummer: 7
+        obligatorisk_verdi: true
+        sosi_referanse: sosi_referanse
+        sensitivitet: 1
+        viktighet: null
+        navn: navn
+        id: 1
+        avledet: true
+        beskrivelse: beskrivelse
+        høydereferanse_tall: 5
+        skrivebeskyttet: true
+        kategori: 6
+        egenskapstype: null
+        sosinavn: sosinavn
+        komplementær_egenskapstype: 6
+        tilleggskrav:
+        - tilleggskrav
+        - tilleggskrav
+        nøyaktighetskrav_høyde: 9.369310271410669
+        nøyaktighetskrav_grunnriss: 9.965781217890562
+        høydereferanse: høydereferanse
+      properties:
+        id:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        egenskapstype:
+          $ref: "#/components/schemas/EgenskapstypeEnum"
+        komplementær_egenskapstype:
+          format: int32
+          type: integer
+        kortnavn:
+          type: string
+        beskrivelse:
+          type: string
+        veiledning:
+          type: string
+        sosinavn:
+          type: string
+        sosinvdbnavn:
+          type: string
+        sorteringsnummer:
+          format: int32
+          type: integer
+        avledet:
+          type: boolean
+        skrivebeskyttet:
+          type: boolean
+        obligatorisk_verdi:
+          type: boolean
+        sensitivitet:
+          format: int32
+          type: integer
+        gruppesorteringsnummer:
+          format: int32
+          type: integer
+        grunnrissreferanse:
+          type: string
+        høydereferanse:
+          type: string
+        høydereferanse_tall:
+          format: int32
+          type: integer
+        nøyaktighetskrav_grunnriss:
+          format: double
+          type: number
+        nøyaktighetskrav_høyde:
+          format: double
+          type: number
+        sosi_referanse:
+          type: string
+        referansegeometri_tilstrekkelig:
+          type: boolean
+        viktighet:
+          $ref: "#/components/schemas/Viktighet"
+        kategori:
+          format: int32
+          type: integer
+        tilleggskrav:
+          items:
+            type: string
+          type: array
+      required:
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeAssosiasjon:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          tilknytning:
+            format: int32
+            type: integer
+          vegobjekttypeid:
+            format: int32
+            type: integer
+          innenfor_mor:
+            format: int32
+            type: integer
+          startdato:
+            format: date
+            type: string
+          sluttdato:
+            format: date
+            type: string
+          assosiasjonskrav:
+            format: int32
+            type: integer
+          assosiasjonskravkommentar:
+            type: string
+      required:
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeBinaer:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          mediatype:
+            enum:
+            - Audio
+            - Bilde
+            - Tekst
+            - TSF
+            - Video
+            - Udefinert
+            type: string
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - mediatype
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeBoolsk:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            type: boolean
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeDato:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            format: date
+            type: string
+          min_anbefalt:
+            format: date
+            type: string
+          maks_anbefalt:
+            format: date
+            type: string
+          feltmønster:
+            type: string
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeEnum:
+      enum:
+      - Assosiasjon
+      - Boolsk
+      - Binær
+      - Tekst
+      - Dato
+      - Flyttall
+      - Heltall
+      - Struktur
+      - Geometri
+      - Stedfesting
+      - Kortdato
+      - Tid
+      - Liste
+      - Tekstenum
+      - Heltallenum
+      - Flyttallenum
+      type: string
+    EgenskapstypeFlyttall:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            format: double
+            type: number
+          min_anbefalt:
+            format: double
+            type: number
+          maks_anbefalt:
+            format: double
+            type: number
+          min:
+            format: double
+            type: number
+          maks:
+            format: double
+            type: number
+          desimaler:
+            format: int32
+            type: integer
+          feltlengde:
+            format: int32
+            type: integer
+          fortegnsendring_snu:
+            type: boolean
+          enhet:
+            $ref: "#/components/schemas/Enhet"
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - fortegnsendring_snu
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeFlyttallenum:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            format: double
+            type: number
+          min_anbefalt:
+            format: double
+            type: number
+          maks_anbefalt:
+            format: double
+            type: number
+          min:
+            format: double
+            type: number
+          maks:
+            format: double
+            type: number
+          desimaler:
+            format: int32
+            type: integer
+          feltlengde:
+            format: int32
+            type: integer
+          fortegnsendring_snu:
+            type: boolean
+          enhet:
+            $ref: "#/components/schemas/Enhet"
+          tillatte_verdier:
+            items:
+              $ref: "#/components/schemas/EnumverdiFlyttall"
+            type: array
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - fortegnsendring_snu
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - tillatte_verdier
+      - viktighet
+    EgenskapstypeGeometri:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          dimensjoner:
+            format: int32
+            type: integer
+          geometritype:
+            enum:
+            - PUNKT
+            - POLYGON
+            - LINJE
+            - FLERELINJE
+            - FLEREPUNKT
+            - FLEREPOLYGON
+            - KOMPLEKS
+            - UKJENT
+            type: string
+          innenfor_mor:
+            type: boolean
+      required:
+      - avledet
+      - dimensjoner
+      - egenskapstype
+      - geometritype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeHeltall:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            format: int32
+            type: integer
+          min_anbefalt:
+            format: int32
+            type: integer
+          maks_anbefalt:
+            format: int32
+            type: integer
+          min:
+            format: int32
+            type: integer
+          maks:
+            format: int32
+            type: integer
+          feltlengde:
+            format: int32
+            type: integer
+          fortegnsendring_snu:
+            type: boolean
+          enhet:
+            $ref: "#/components/schemas/Enhet"
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - fortegnsendring_snu
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeHeltallenum:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            format: int32
+            type: integer
+          min_anbefalt:
+            format: int32
+            type: integer
+          maks_anbefalt:
+            format: int32
+            type: integer
+          min:
+            format: int32
+            type: integer
+          maks:
+            format: int32
+            type: integer
+          feltlengde:
+            format: int32
+            type: integer
+          fortegnsendring_snu:
+            type: boolean
+          enhet:
+            $ref: "#/components/schemas/Enhet"
+          tillatte_verdier:
+            items:
+              $ref: "#/components/schemas/EnumverdiHeltall"
+            type: array
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - fortegnsendring_snu
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - tillatte_verdier
+      - viktighet
+    EgenskapstypeKortdato:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            format: int32
+            type: integer
+          min_anbefalt:
+            format: int32
+            type: integer
+          maks_anbefalt:
+            format: int32
+            type: integer
+          feltmønster:
+            type: string
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeListe:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          maksimalt_antall_verdier:
+            format: int32
+            type: integer
+          minimalt_antall_verdier:
+            format: int32
+            type: integer
+          innhold:
+            $ref: "#/components/schemas/Egenskapstype"
+      required:
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - innhold
+      - kategori
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeStedfesting:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          stedfestingstype:
+            enum:
+            - Punkt
+            - Linje
+            - Sving
+            type: string
+          geometritype:
+            enum:
+            - PUNKT
+            - LINJE
+            - SVING
+            type: string
+          overlapp_ok:
+            type: boolean
+          kjørefelt_relevant:
+            enum:
+            - KAN
+            - NEI
+            - MÅ
+            type: string
+          sideposisjon_relevant:
+            enum:
+            - KAN
+            - NEI
+            - MÅ
+            type: string
+          innenfor_mor:
+            type: boolean
+          vegnettsajourhold_splitt:
+            enum:
+            - IKKE_TATT_STILLING
+            - KAN_IKKE_SPLITTES
+            - KAN_SPLITTES
+            type: string
+          overlappsautomatikk:
+            type: string
+          retning_relevant:
+            type: boolean
+      required:
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeStruktur:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          egenskapstyper: {}
+      - properties:
+          egenskapstyper:
+            description: Egenskapstyper som kan inngå i strukturen
+            items:
+              $ref: "#/components/schemas/Egenskapstype"
+            type: array
+      required:
+      - avledet
+      - egenskapstype
+      - egenskapstyper
+      - høydereferanse_tall
+      - id
+      - kategori
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeTekst:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            type: string
+          feltlengde:
+            format: int32
+            type: integer
+          feltmønster:
+            type: string
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    EgenskapstypeTekstenum:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            type: string
+          feltlengde:
+            format: int32
+            type: integer
+          feltmønster:
+            type: string
+          tillatte_verdier:
+            items:
+              $ref: "#/components/schemas/EnumverdiTekst"
+            type: array
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - tillatte_verdier
+      - viktighet
+    EgenskapstypeTid:
+      allOf:
+      - $ref: "#/components/schemas/Egenskapstype"
+      - properties:
+          objektliste_dato:
+            format: date
+            type: string
+          slutt_dato:
+            format: date
+            type: string
+          lengdeavhengig_verdi:
+            type: boolean
+          ajourhold_snu:
+            type: boolean
+          standardverdi:
+            format: partial-time
+            type: string
+          min_anbefalt:
+            format: partial-time
+            type: string
+          maks_anbefalt:
+            format: partial-time
+            type: string
+          feltmønster:
+            type: string
+      required:
+      - ajourhold_snu
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - lengdeavhengig_verdi
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    Enhet:
+      example:
+        kortnavn: kortnavn
+        navn: navn
+        id: 0
+      properties:
+        id:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        kortnavn:
+          type: string
+      required:
+      - id
+    EnumverdiFlyttall:
+      properties:
+        id:
+          format: int32
+          type: integer
+        kortnavn:
+          type: string
+        kortnavnlengde:
+          format: int32
+          type: integer
+        kortnavn_brukbar:
+          type: boolean
+        beskrivelse:
+          type: string
+        sorteringsnummer:
+          format: int32
+          type: integer
+        objektliste_dato:
+          format: date
+          type: string
+        sluttdato:
+          format: date
+          type: string
+        standardverdi:
+          type: boolean
+        komplementær_enumverdi:
+          format: int32
+          type: integer
+        verdi:
+          format: double
+          type: number
+        type:
+          type: string
+      required:
+      - id
+      - kortnavn_brukbar
+      - sorteringsnummer
+      - standardverdi
+      - type
+    EnumverdiHeltall:
+      properties:
+        id:
+          format: int32
+          type: integer
+        kortnavn:
+          type: string
+        kortnavnlengde:
+          format: int32
+          type: integer
+        kortnavn_brukbar:
+          type: boolean
+        beskrivelse:
+          type: string
+        sorteringsnummer:
+          format: int32
+          type: integer
+        objektliste_dato:
+          format: date
+          type: string
+        sluttdato:
+          format: date
+          type: string
+        standardverdi:
+          type: boolean
+        komplementær_enumverdi:
+          format: int32
+          type: integer
+        verdi:
+          format: int32
+          type: integer
+        type:
+          type: string
+      required:
+      - id
+      - kortnavn_brukbar
+      - sorteringsnummer
+      - standardverdi
+      - type
+    EnumverdiTekst:
+      properties:
+        id:
+          format: int32
+          type: integer
+        kortnavn:
+          type: string
+        kortnavnlengde:
+          format: int32
+          type: integer
+        kortnavn_brukbar:
+          type: boolean
+        beskrivelse:
+          type: string
+        sorteringsnummer:
+          format: int32
+          type: integer
+        objektliste_dato:
+          format: date
+          type: string
+        sluttdato:
+          format: date
+          type: string
+        standardverdi:
+          type: boolean
+        komplementær_enumverdi:
+          format: int32
+          type: integer
+        verdi:
+          type: string
+        type:
+          type: string
+      required:
+      - id
+      - kortnavn_brukbar
+      - sorteringsnummer
+      - standardverdi
+      - type
+    Relasjonstyper:
+      example:
+        foreldre:
+        - maksimalt_antall_verdier: 9
+          innenfor_mor: NEI
+          relasjonstype: ASSOSIASJON
+          minimalt_antall_verdier: 6
+          navn: navn
+          innhold:
+            innenfor_mor: NEI
+            relasjonstype: ASSOSIASJON
+            navn: navn
+            id: 3
+            type:
+              objektliste_dato: 2000-01-23
+              navn: navn
+              id: 6
+            egenskapstype: egenskapstype
+          id: 8
+          type:
+            objektliste_dato: 2000-01-23
+            navn: navn
+            id: 6
+          egenskapstype: egenskapstype
+        - maksimalt_antall_verdier: 9
+          innenfor_mor: NEI
+          relasjonstype: ASSOSIASJON
+          minimalt_antall_verdier: 6
+          navn: navn
+          innhold:
+            innenfor_mor: NEI
+            relasjonstype: ASSOSIASJON
+            navn: navn
+            id: 3
+            type:
+              objektliste_dato: 2000-01-23
+              navn: navn
+              id: 6
+            egenskapstype: egenskapstype
+          id: 8
+          type:
+            objektliste_dato: 2000-01-23
+            navn: navn
+            id: 6
+          egenskapstype: egenskapstype
+        barn:
+        - maksimalt_antall_verdier: 9
+          innenfor_mor: NEI
+          relasjonstype: ASSOSIASJON
+          minimalt_antall_verdier: 6
+          navn: navn
+          innhold:
+            innenfor_mor: NEI
+            relasjonstype: ASSOSIASJON
+            navn: navn
+            id: 3
+            type:
+              objektliste_dato: 2000-01-23
+              navn: navn
+              id: 6
+            egenskapstype: egenskapstype
+          id: 8
+          type:
+            objektliste_dato: 2000-01-23
+            navn: navn
+            id: 6
+          egenskapstype: egenskapstype
+        - maksimalt_antall_verdier: 9
+          innenfor_mor: NEI
+          relasjonstype: ASSOSIASJON
+          minimalt_antall_verdier: 6
+          navn: navn
+          innhold:
+            innenfor_mor: NEI
+            relasjonstype: ASSOSIASJON
+            navn: navn
+            id: 3
+            type:
+              objektliste_dato: 2000-01-23
+              navn: navn
+              id: 6
+            egenskapstype: egenskapstype
+          id: 8
+          type:
+            objektliste_dato: 2000-01-23
+            navn: navn
+            id: 6
+          egenskapstype: egenskapstype
+      properties:
+        foreldre:
+          items:
+            $ref: "#/components/schemas/Assosiasjonstype"
+          type: array
+        barn:
+          items:
+            $ref: "#/components/schemas/Assosiasjonstype"
+          type: array
+      required:
+      - barn
+      - foreldre
+    Stedfesting:
+      discriminator:
+        mapping:
+          Stedfesting: "#/components/schemas/StedfestingEnkel"
+          Liste: "#/components/schemas/StedfestingListe"
+        propertyName: egenskapstype
+      example:
+        sosinvdbnavn: sosinvdbnavn
+        grunnrissreferanse: grunnrissreferanse
+        kortnavn: kortnavn
+        veiledning: veiledning
+        referansegeometri_tilstrekkelig: true
+        høydereferanse_tall: 7
+        skrivebeskyttet: true
+        kategori: 2
+        egenskapstype: Assosiasjon
+        sosinavn: sosinavn
+        gruppesorteringsnummer: 2
+        komplementær_egenskapstype: 1
+        sorteringsnummer: 5
+        obligatorisk_verdi: true
+        sosi_referanse: sosi_referanse
+        sensitivitet: 5
+        viktighet: IKKE_SATT
+        nøyaktighetskrav_høyde: 3.616076749251911
+        navn: navn
+        id: 6
+        avledet: true
+        nøyaktighetskrav_grunnriss: 9.301444243932576
+        høydereferanse: høydereferanse
+        beskrivelse: beskrivelse
+      properties:
+        id:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        egenskapstype:
+          $ref: "#/components/schemas/EgenskapstypeEnum"
+        komplementær_egenskapstype:
+          format: int32
+          type: integer
+        kortnavn:
+          type: string
+        beskrivelse:
+          type: string
+        veiledning:
+          type: string
+        sosinavn:
+          type: string
+        sosinvdbnavn:
+          type: string
+        sorteringsnummer:
+          format: int32
+          type: integer
+        avledet:
+          type: boolean
+        skrivebeskyttet:
+          type: boolean
+        obligatorisk_verdi:
+          type: boolean
+        sensitivitet:
+          format: int32
+          type: integer
+        gruppesorteringsnummer:
+          format: int32
+          type: integer
+        grunnrissreferanse:
+          type: string
+        høydereferanse:
+          type: string
+        høydereferanse_tall:
+          format: int32
+          type: integer
+        nøyaktighetskrav_grunnriss:
+          format: double
+          type: number
+        nøyaktighetskrav_høyde:
+          format: double
+          type: number
+        sosi_referanse:
+          type: string
+        referansegeometri_tilstrekkelig:
+          type: boolean
+        viktighet:
+          $ref: "#/components/schemas/Viktighet"
+        kategori:
+          format: int32
+          type: integer
+      required:
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    StedfestingEnkel:
+      allOf:
+      - $ref: "#/components/schemas/Stedfesting"
+      - properties:
+          stedfestingstype:
+            enum:
+            - Punkt
+            - Linje
+            - Sving
+            type: string
+          geometritype:
+            enum:
+            - PUNKT
+            - LINJE
+            - SVING
+            type: string
+          overlapp_ok:
+            type: boolean
+          kjørefelt_relevant:
+            enum:
+            - KAN
+            - NEI
+            - MÅ
+            type: string
+          sideposisjon_relevant:
+            enum:
+            - KAN
+            - NEI
+            - MÅ
+            type: string
+          innenfor_mor:
+            type: boolean
+          vegnettsajourhold_splitt:
+            enum:
+            - IKKE_TATT_STILLING
+            - KAN_IKKE_SPLITTES
+            - KAN_SPLITTES
+            type: string
+          overlappsautomatikk:
+            type: string
+          retning_relevant:
+            type: boolean
+      required:
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - kategori
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    StedfestingListe:
+      allOf:
+      - $ref: "#/components/schemas/Stedfesting"
+      - properties:
+          maksimalt_antall_verdier:
+            format: int32
+            type: integer
+          minimalt_antall_verdier:
+            format: int32
+            type: integer
+          innhold:
+            $ref: "#/components/schemas/EgenskapstypeStedfesting"
+      required:
+      - avledet
+      - egenskapstype
+      - høydereferanse_tall
+      - id
+      - innhold
+      - kategori
+      - nøyaktighetskrav_grunnriss
+      - nøyaktighetskrav_høyde
+      - obligatorisk_verdi
+      - referansegeometri_tilstrekkelig
+      - sensitivitet
+      - skrivebeskyttet
+      - sorteringsnummer
+      - viktighet
+    VegobjektKategori:
+      example:
+        sorteringsnummer: 1
+        kortnavn: kortnavn
+        startDato: 2000-01-23
+        primærkategori: true
+        navn: navn
+        id: 7
+        nummer: 1
+        beskrivelse: beskrivelse
+      properties:
+        id:
+          format: int32
+          type: integer
+        primærkategori:
+          type: boolean
+        nummer:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        kortnavn:
+          type: string
+        sorteringsnummer:
+          format: int32
+          type: integer
+        beskrivelse:
+          type: string
+        startDato:
+          format: date
+          type: string
+      required:
+      - id
+      - nummer
+      - primærkategori
+      - sorteringsnummer
+    Vegobjekttype:
+      example:
+        sosinvdbnavn: sosinvdbnavn
+        kortnavn: kortnavn
+        veiledning: veiledning
+        kategorier:
+        - sorteringsnummer: 1
+          kortnavn: kortnavn
+          startDato: 2000-01-23
+          primærkategori: true
+          navn: navn
+          id: 7
+          nummer: 1
+          beskrivelse: beskrivelse
+        - sorteringsnummer: 1
+          kortnavn: kortnavn
+          startDato: 2000-01-23
+          primærkategori: true
+          navn: navn
+          id: 7
+          nummer: 1
+          beskrivelse: beskrivelse
+        tidsrom_relevant: true
+        en_versjon: true
+        egenskapstyper:
+        - sosinvdbnavn: sosinvdbnavn
+          grunnrissreferanse: grunnrissreferanse
+          kortnavn: kortnavn
+          veiledning: veiledning
+          referansegeometri_tilstrekkelig: true
+          gruppesorteringsnummer: 4
+          sorteringsnummer: 7
+          obligatorisk_verdi: true
+          sosi_referanse: sosi_referanse
+          sensitivitet: 1
+          viktighet: null
+          navn: navn
+          id: 1
+          avledet: true
+          beskrivelse: beskrivelse
+          høydereferanse_tall: 5
+          skrivebeskyttet: true
+          kategori: 6
+          egenskapstype: null
+          sosinavn: sosinavn
+          komplementær_egenskapstype: 6
+          tilleggskrav:
+          - tilleggskrav
+          - tilleggskrav
+          nøyaktighetskrav_høyde: 9.369310271410669
+          nøyaktighetskrav_grunnriss: 9.965781217890562
+          høydereferanse: høydereferanse
+        - sosinvdbnavn: sosinvdbnavn
+          grunnrissreferanse: grunnrissreferanse
+          kortnavn: kortnavn
+          veiledning: veiledning
+          referansegeometri_tilstrekkelig: true
+          gruppesorteringsnummer: 4
+          sorteringsnummer: 7
+          obligatorisk_verdi: true
+          sosi_referanse: sosi_referanse
+          sensitivitet: 1
+          viktighet: null
+          navn: navn
+          id: 1
+          avledet: true
+          beskrivelse: beskrivelse
+          høydereferanse_tall: 5
+          skrivebeskyttet: true
+          kategori: 6
+          egenskapstype: null
+          sosinavn: sosinavn
+          komplementær_egenskapstype: 6
+          tilleggskrav:
+          - tilleggskrav
+          - tilleggskrav
+          nøyaktighetskrav_høyde: 9.369310271410669
+          nøyaktighetskrav_grunnriss: 9.965781217890562
+          høydereferanse: høydereferanse
+        relasjonstyper:
+          foreldre:
+          - maksimalt_antall_verdier: 9
+            innenfor_mor: NEI
+            relasjonstype: ASSOSIASJON
+            minimalt_antall_verdier: 6
+            navn: navn
+            innhold:
+              innenfor_mor: NEI
+              relasjonstype: ASSOSIASJON
+              navn: navn
+              id: 3
+              type:
+                objektliste_dato: 2000-01-23
+                navn: navn
+                id: 6
+              egenskapstype: egenskapstype
+            id: 8
+            type:
+              objektliste_dato: 2000-01-23
+              navn: navn
+              id: 6
+            egenskapstype: egenskapstype
+          - maksimalt_antall_verdier: 9
+            innenfor_mor: NEI
+            relasjonstype: ASSOSIASJON
+            minimalt_antall_verdier: 6
+            navn: navn
+            innhold:
+              innenfor_mor: NEI
+              relasjonstype: ASSOSIASJON
+              navn: navn
+              id: 3
+              type:
+                objektliste_dato: 2000-01-23
+                navn: navn
+                id: 6
+              egenskapstype: egenskapstype
+            id: 8
+            type:
+              objektliste_dato: 2000-01-23
+              navn: navn
+              id: 6
+            egenskapstype: egenskapstype
+          barn:
+          - maksimalt_antall_verdier: 9
+            innenfor_mor: NEI
+            relasjonstype: ASSOSIASJON
+            minimalt_antall_verdier: 6
+            navn: navn
+            innhold:
+              innenfor_mor: NEI
+              relasjonstype: ASSOSIASJON
+              navn: navn
+              id: 3
+              type:
+                objektliste_dato: 2000-01-23
+                navn: navn
+                id: 6
+              egenskapstype: egenskapstype
+            id: 8
+            type:
+              objektliste_dato: 2000-01-23
+              navn: navn
+              id: 6
+            egenskapstype: egenskapstype
+          - maksimalt_antall_verdier: 9
+            innenfor_mor: NEI
+            relasjonstype: ASSOSIASJON
+            minimalt_antall_verdier: 6
+            navn: navn
+            innhold:
+              innenfor_mor: NEI
+              relasjonstype: ASSOSIASJON
+              navn: navn
+              id: 3
+              type:
+                objektliste_dato: 2000-01-23
+                navn: navn
+                id: 6
+              egenskapstype: egenskapstype
+            id: 8
+            type:
+              objektliste_dato: 2000-01-23
+              navn: navn
+              id: 6
+            egenskapstype: egenskapstype
+        abstrakt_type: true
+        må_ha_mor: true
+        sosinavn: sosinavn
+        tilleggsinformasjon: tilleggsinformasjon
+        sorteringsnummer: 4
+        objektliste_dato: 2000-01-23
+        navn: navn
+        hovedkategori: hovedkategori
+        sensitiv: true
+        er_dataserie: true
+        stedfesting:
+          sosinvdbnavn: sosinvdbnavn
+          grunnrissreferanse: grunnrissreferanse
+          kortnavn: kortnavn
+          veiledning: veiledning
+          referansegeometri_tilstrekkelig: true
+          høydereferanse_tall: 7
+          skrivebeskyttet: true
+          kategori: 2
+          egenskapstype: Assosiasjon
+          sosinavn: sosinavn
+          gruppesorteringsnummer: 2
+          komplementær_egenskapstype: 1
+          sorteringsnummer: 5
+          obligatorisk_verdi: true
+          sosi_referanse: sosi_referanse
+          sensitivitet: 5
+          viktighet: IKKE_SATT
+          nøyaktighetskrav_høyde: 3.616076749251911
+          navn: navn
+          id: 6
+          avledet: true
+          nøyaktighetskrav_grunnriss: 9.301444243932576
+          høydereferanse: høydereferanse
+          beskrivelse: beskrivelse
+        id: 0
+        avledet: true
+        beskrivelse: beskrivelse
+        konnekteringslenke_ok: true
+        status: status
+      properties:
+        id:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        kortnavn:
+          type: string
+        beskrivelse:
+          type: string
+        objektliste_dato:
+          format: date
+          type: string
+        veiledning:
+          type: string
+        stedfesting:
+          $ref: "#/components/schemas/Stedfesting"
+        sosinavn:
+          type: string
+        sosinvdbnavn:
+          type: string
+        sorteringsnummer:
+          format: int32
+          type: integer
+        status:
+          type: string
+        hovedkategori:
+          type: string
+        tidsrom_relevant:
+          type: boolean
+        konnekteringslenke_ok:
+          type: boolean
+        abstrakt_type:
+          type: boolean
+        avledet:
+          type: boolean
+        må_ha_mor:
+          type: boolean
+        er_dataserie:
+          type: boolean
+        en_versjon:
+          type: boolean
+        tilleggsinformasjon:
+          type: string
+        kategorier:
+          items:
+            $ref: "#/components/schemas/VegobjektKategori"
+          type: array
+        egenskapstyper:
+          items:
+            $ref: "#/components/schemas/Egenskapstype"
+          type: array
+        relasjonstyper:
+          $ref: "#/components/schemas/Relasjonstyper"
+        sensitiv:
+          type: boolean
+      required:
+      - abstrakt_type
+      - avledet
+      - en_versjon
+      - er_dataserie
+      - id
+      - kategorier
+      - må_ha_mor
+      - sensitiv
+      - sorteringsnummer
+      - tidsrom_relevant
+    Viktighet:
+      enum:
+      - IKKE_SATT
+      - PÅKREVD_ABSOLUTT
+      - PÅKREVD_IKKE_ABSOLUTT
+      - BETINGET
+      - OPSJONELL
+      - MINDRE_VIKTIG
+      - HISTORISK
+      type: string
+    Example:
+      example:
+        title: title
+        url: url
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+      required:
+      - title
+      - url
+    ProductSpecification:
+      example:
+        examples:
+        - title: title
+          url: url
+        - title: title
+          url: url
+        registrationConstraints:
+        - title: title
+          content: content
+        - title: title
+          content: content
+        url: url
+      properties:
+        url:
+          type: string
+        registrationConstraints:
+          items:
+            $ref: "#/components/schemas/RegistrationConstraint"
+          type: array
+        examples:
+          items:
+            $ref: "#/components/schemas/Example"
+          type: array
+      required:
+      - examples
+      - registrationConstraints
+    RegistrationConstraint:
+      example:
+        title: title
+        content: content
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+      required:
+      - content
+      - title
+    Kategori:
+      example:
+        sorteringsnummer: 6
+        kortnavn: kortnavn
+        startDato: 2000-01-23
+        navn: navn
+        id: 0
+        beskrivelse: beskrivelse
+      properties:
+        id:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        kortnavn:
+          type: string
+        sorteringsnummer:
+          format: int32
+          type: integer
+        beskrivelse:
+          type: string
+        startDato:
+          format: date
+          type: string
+      required:
+      - id
+      - sorteringsnummer
+    EgenskapstypeKategori:
+      example:
+        sorteringsnummer: 6
+        kortnavn: kortnavn
+        navn: navn
+        id: 0
+        beskrivelse: beskrivelse
+      properties:
+        id:
+          format: int32
+          type: integer
+        navn:
+          type: string
+        kortnavn:
+          type: string
+        sorteringsnummer:
+          format: int32
+          type: integer
+        beskrivelse:
+          type: string
+      required:
+      - id
+      - sorteringsnummer
+
